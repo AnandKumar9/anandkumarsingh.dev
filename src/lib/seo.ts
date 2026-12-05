@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+export const journalTitle = "The Curious Engineer";
+export const journalDescription = "A mobile engineer’s notebook. Deconstructing abstractions and exploring the first principles of iOS development.";
+
 export const site = {
   name: "Tech Journal",
   url: "https://example.com",

@@ -1,6 +1,7 @@
 import { getAllPostsMeta, getPostBySlug, markdownToHtml } from "@/lib/posts";
-import { postMetadata } from "@/lib/seo";
+import { baseMetadata, postMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
+import Journal from "../../journal";
 
 export async function generateStaticParams() {
   return getAllPostsMeta().map((p) => ({ slug: p.slug }));
@@ -11,7 +12,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const all = getAllPostsMeta();
   const meta = all.find((p) => p.slug === slug);
   if (!meta) return {};
-  return postMetadata({ title: meta.title, description: meta.summary, slug: meta.slug, date: meta.date });
+  const defaults = baseMetadata();
+  const metadata = postMetadata({ title: meta.title, description: meta.summary, slug: meta.slug, date: meta.date });
+  return {
+    ...defaults,
+    ...metadata,
+    title: `${meta.title} · Tech Journal`,
+    alternates: { ...defaults.alternates, ...metadata.alternates },
+  };
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -22,15 +30,5 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const { meta, content } = getPostBySlug(slug);
   const html = await markdownToHtml(content);
 
-  return (
-    <article className="post">
-      <h1 className="post-title">{meta.title}</h1>
-      <div className="post-meta" style={{ opacity: 0.7, marginBottom: 16 }}>
-        {meta.date} · {meta.tags.map((t) => (
-          <a key={t} href={`/tags/${encodeURIComponent(t)}`} style={{ marginRight: 8 }}>{t}</a>
-        ))}
-      </div>
-      <div className="post-content" dangerouslySetInnerHTML={{ __html: html }} />
-    </article>
-  );
+  return <Journal view="articles" post={{ meta, html }} />;
 }

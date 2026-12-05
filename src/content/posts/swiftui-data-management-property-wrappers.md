@@ -3,6 +3,7 @@ title: "State management in SwiftUI"
 date: "2026-01-21"
 tags: ["ios", "swiftui"]
 summary: "A clear wrap-up of its many property wrappers, what to use when."
+featured: "Y"
 ---
 
 ## Chronology of SwiftUI state management 
@@ -39,7 +40,7 @@ And even this isn't fully accurate or comprehensive. For instance what happens i
 
 I have sketched this diagram based on my understanding, and this holds up better as of now (i.e. early 2026/iOS 26).
 
-![](/SwiftUI-Gist-2025.png)
+![](/SwiftUI-Gist-2025-featured.png)
 
 While the diagram is mostly self-explanatory, if you want there is a [companion project](https://github.com/AnandKumar9/SwiftUI-StateAndDataManagement/tree/main) available in my GitHub and it has code snippets showing various facets of this diagram. Some of the nuances though are specifically mentioned below.
 

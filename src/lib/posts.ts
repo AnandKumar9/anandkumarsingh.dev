@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import type { Element, Root } from "hast";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
@@ -24,6 +25,7 @@ export type PostMeta = {
   date: string; // ISO-ish
   tags: string[];
   summary?: string;
+  featured?: boolean;
 };
 
 function normalizeTag(tag: string) {
@@ -45,6 +47,7 @@ export function getAllPostsMeta(): PostMeta[] {
       date: String(data.date ?? ""),
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       summary: data.summary ? String(data.summary) : undefined,
+      featured: data.featured === "Y",
     } satisfies PostMeta;
   });
   // newest first
@@ -61,18 +64,46 @@ export function getPostBySlug(slug: string) {
     date: String(data.date ?? ""),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     summary: data.summary ? String(data.summary) : undefined,
+    featured: data.featured === "Y",
   };
   return { meta, content };
 }
 
-export async function markdownToHtml(markdown: string) {
-  const file = await unified()
+function markdownProcessor() {
+  return unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkRehype)
+    .use(remarkRehype);
+}
+
+export async function markdownToHtml(markdown: string) {
+  const file = await markdownProcessor()
     .use(rehypeStringify)
     .process(markdown);
   return String(file);
+}
+
+function imageSources(node: Root | Element): string[] {
+  return node.children.flatMap((child) => {
+    if (child.type !== "element") return [];
+    if (child.tagName !== "img") return imageSources(child);
+    const { src } = child.properties;
+    return typeof src === "string" && src ? [src] : [];
+  });
+}
+
+export async function getFeaturedImage(slug: string) {
+  const { content } = getPostBySlug(slug);
+  const processor = markdownProcessor();
+  const base = new URL(`https://local.invalid/posts/${encodeURIComponent(slug)}`);
+  const images = imageSources(await processor.run(processor.parse(content)))
+    .filter((src) => URL.canParse(src, base))
+    .map((src) => new URL(src, base))
+    .filter(({ protocol }) => protocol === "https:" || protocol === "http:");
+  const image = images.find(({ pathname }) => /-featured(?:\.[^./]+)?$/i.test(pathname)) ?? images[0];
+  if (!image) return undefined;
+
+  return image.origin === base.origin ? `${image.pathname}${image.search}${image.hash}` : image.href;
 }
 
 export function getAllTags() {
