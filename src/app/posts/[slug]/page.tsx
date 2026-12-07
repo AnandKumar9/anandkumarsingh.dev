@@ -1,4 +1,4 @@
-import { getAllPostsMeta, getPostBySlug, markdownToHtml } from "@/lib/posts";
+import { getAllPostsMeta, getPostBySlug, renderPost } from "@/lib/posts";
 import { baseMetadata, postMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Journal from "../../journal";
@@ -28,7 +28,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   if (!all.some((p) => p.slug === slug)) notFound();
 
   const { meta, content } = getPostBySlug(slug);
-  const html = await markdownToHtml(content);
+  const rendered = await renderPost(content);
 
-  return <Journal view="articles" post={{ meta, html }} />;
+  return <Journal view="articles" post={{ meta, ...rendered }} />;
 }

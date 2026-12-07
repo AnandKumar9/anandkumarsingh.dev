@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getAllPostsMeta, getAllTags, getFeaturedImage, type PostMeta } from "@/lib/posts";
+import { getAllPostsMeta, getAllTags, getFeaturedImage, type PostHeading, type PostMeta } from "@/lib/posts";
 import { journalTitle, journalDescription } from "@/lib/seo";
 import TagFilter from "./tag-filter";
+import TableOfContents from "./table-of-contents";
 import styles from "./home.module.css";
 
 const icons = {
@@ -85,7 +86,7 @@ const journalPages = {
 
 export default async function Journal({ view = "home", post }: {
   view?: keyof typeof journalPages;
-  post?: { meta: PostMeta; html: string };
+  post?: { meta: PostMeta; html: string; headings: PostHeading[] };
 }) {
   const page = journalPages[view];
   const posts = getAllPostsMeta();
@@ -174,6 +175,7 @@ export default async function Journal({ view = "home", post }: {
             )}
           </div>
 
+          {post && post.headings.length > 1 ? <TableOfContents headings={post.headings} /> : (
           <aside className={styles.rail} aria-label="Author, topics and notes">
             <section id="about" aria-labelledby="about-heading">
               <h2 className={styles.heading} id="about-heading">About Me</h2>
@@ -228,6 +230,7 @@ export default async function Journal({ view = "home", post }: {
               {notes.length > 0 && <Link className={styles.allNotes} href={`/tags/${encodeURIComponent(tags.find(({ tag }) => tag.trim().toLowerCase() === "notes")?.tag ?? "notes")}`}>View all notes →</Link>}
             </section>
           </aside>
+          )}
         </div>
       </main>
     </div>

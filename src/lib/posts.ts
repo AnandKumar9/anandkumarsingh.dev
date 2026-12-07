@@ -83,6 +83,47 @@ export async function markdownToHtml(markdown: string) {
   return String(file);
 }
 
+export type PostHeading = { id: string; title: string; level: number };
+
+function headingText(node: Element): string {
+  return node.children.map((child) => {
+    if (child.type === "text") return child.value;
+    if (child.type !== "element") return "";
+    if (child.tagName === "img") return String(child.properties.alt ?? "");
+    return headingText(child);
+  }).join("");
+}
+
+export async function renderPost(markdown: string) {
+  const processor = markdownProcessor().use(rehypeStringify);
+  const tree = await processor.run(processor.parse(markdown));
+  const headings: PostHeading[] = [];
+  const ids = new Set<string>();
+
+  function addHeadingIds(node: Root | Element) {
+    for (const child of node.children) {
+      if (child.type !== "element") continue;
+      if (!/^h[1-6]$/.test(child.tagName)) {
+        addHeadingIds(child);
+        continue;
+      }
+      if (child.properties.id === "footnote-label") continue;
+
+      const title = headingText(child).trim() || "Section";
+      const slug = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+      const base = `section-${slug || "heading"}`;
+      let id = base;
+      for (let suffix = 2; ids.has(id); suffix++) id = `${base}-${suffix}`;
+      ids.add(id);
+      child.properties.id = id;
+      headings.push({ id, title, level: Number(child.tagName[1]) });
+    }
+  }
+
+  addHeadingIds(tree);
+  return { html: processor.stringify(tree), headings };
+}
+
 function imageSources(node: Root | Element): string[] {
   return node.children.flatMap((child) => {
     if (child.type !== "element") return [];
