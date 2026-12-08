@@ -3,6 +3,7 @@ title: "Xcode's Testing Pipeline"
 date: "2026-06-20"
 tags: ["xctest", "swift-testing", "xcode", "xctestrun", "xcresult"]
 summary: "The testing binaries and artefacts when working with Apple's ecosystem."
+icon: icons/xcode-testing.svg
 ---
 
 Testing is essential, but shouldn't be mystical in any way. Apple does of course document its testing frameworks ([XCTest](https://developer.apple.com/documentation/xctest), [Swift Testing](https://developer.apple.com/documentation/testing/), [XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation)) well but not the things beyond it. To have a meaningful production-grade test pipeline however, you do need to know a few more things about it. 

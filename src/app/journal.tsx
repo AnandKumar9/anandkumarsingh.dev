@@ -57,7 +57,11 @@ function PostTags({ post }: { post: PostMeta }) {
 function ArticleRow({ post }: { post: PostMeta }) {
   return (
     <li className={styles.article}>
-      <span className={styles.tile}><Icon name={post.tags.includes("ai") ? "layers" : "article"} /></span>
+      <span className={styles.tile}>
+        {post.icon
+          ? <span aria-hidden="true" className={styles.customIcon} style={{ maskImage: `url("${post.icon}")` }} />
+          : <Icon name={post.tags.includes("ai") ? "layers" : "article"} />}
+      </span>
       <div>
         <h3><Link href={`/posts/${post.slug}`}>{post.title}</Link></h3>
         {post.summary && <p>{post.summary}</p>}

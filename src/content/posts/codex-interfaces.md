@@ -3,6 +3,7 @@ title: "Codex Interfaces"
 date: "2026-03-23"
 tags: ["ai", "codex", "claude code"]
 summary: "A decision tree to help decide what Codex interface to use when."
+icon: icons/codex.svg
 ---
 
 If you too have felt a little confused by the many different interfaces that Codex offers and wondered what to use when, this decision tree should make it pretty straight forward. 

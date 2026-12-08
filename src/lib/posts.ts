@@ -9,6 +9,7 @@ import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
 
 const POSTS_DIR = path.join(process.cwd(), "src", "content", "posts");
+const PUBLIC_DIR = path.join(process.cwd(), "public");
 
 // const postsDirectory = path.join(
 //   process.cwd(),
@@ -26,6 +27,7 @@ export type PostMeta = {
   tags: string[];
   summary?: string;
   featured?: boolean;
+  icon?: string;
 };
 
 function normalizeTag(tag: string) {
@@ -36,19 +38,38 @@ function slugFromFilename(filename: string) {
   return filename.replace(/\.md$/, "");
 }
 
+function resolvePostIcon(value: unknown) {
+  if (typeof value !== "string") return;
+
+  const segments = value.trim().replace(/^\//, "").split("/");
+  if (segments.some((segment) => !segment || segment === "." || segment === ".." || segment.includes("\\"))) return;
+
+  try {
+    const file = fs.statSync(path.join(PUBLIC_DIR, ...segments), { throwIfNoEntry: false });
+    if (file?.isFile()) return `/${segments.map(encodeURIComponent).join("/")}`;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOTDIR") throw error;
+  }
+}
+
+function readPostMeta(slug: string, data: Record<string, unknown>): PostMeta {
+  return {
+    slug,
+    title: String(data.title ?? ""),
+    date: String(data.date ?? ""),
+    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+    summary: data.summary ? String(data.summary) : undefined,
+    featured: data.featured === "Y",
+    icon: resolvePostIcon(data.icon),
+  };
+}
+
 export function getAllPostsMeta(): PostMeta[] {
   const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith(".md"));
   const metas = files.map((file) => {
     const raw = fs.readFileSync(path.join(POSTS_DIR, file), "utf8");
     const { data } = matter(raw);
-    return {
-      slug: slugFromFilename(file),
-      title: String(data.title ?? ""),
-      date: String(data.date ?? ""),
-      tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-      summary: data.summary ? String(data.summary) : undefined,
-      featured: data.featured === "Y",
-    } satisfies PostMeta;
+    return readPostMeta(slugFromFilename(file), data);
   });
   // newest first
   metas.sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -58,15 +79,7 @@ export function getAllPostsMeta(): PostMeta[] {
 export function getPostBySlug(slug: string) {
   const raw = fs.readFileSync(path.join(POSTS_DIR, `${slug}.md`), "utf8");
   const { data, content } = matter(raw);
-  const meta: PostMeta = {
-    slug,
-    title: String(data.title ?? ""),
-    date: String(data.date ?? ""),
-    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    summary: data.summary ? String(data.summary) : undefined,
-    featured: data.featured === "Y",
-  };
-  return { meta, content };
+  return { meta: readPostMeta(slug, data), content };
 }
 
 function markdownProcessor() {

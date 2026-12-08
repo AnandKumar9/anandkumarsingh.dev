@@ -4,6 +4,7 @@ date: "2026-01-21"
 tags: ["ios", "swiftui"]
 summary: "A clear wrap-up of its many property wrappers, what to use when."
 featured: "Y"
+icon: icons/swift.svg
 ---
 
 ## Chronology of SwiftUI state management 
