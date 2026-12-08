@@ -4,9 +4,9 @@ export const journalTitle = "The Curious Engineer";
 export const journalDescription = "A mobile engineer’s notebook. Deconstructing abstractions and exploring the first principles of iOS development.";
 
 export const site = {
-  name: "Tech Journal",
-  url: "https://example.com",
-  description: "A personal tech journal: notes, experiments, and learnings.",
+  name: journalTitle,
+  url: "https://blog.anandkumarsingh.dev",
+  description: journalDescription,
   author: "Anand",
 };
 
@@ -29,10 +29,12 @@ export function baseMetadata(): Metadata {
 
 export function postMetadata(opts: { title: string; description?: string; slug: string; date?: string }): Metadata {
   const url = `${site.url}/posts/${opts.slug}`;
+  const description = opts.description ?? site.description;
   return {
     title: opts.title,
-    description: opts.description ?? site.description,
+    description,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, title: opts.title, description: opts.description ?? site.description },
+    openGraph: { type: "article", url, title: opts.title, description, siteName: site.name },
+    twitter: { card: "summary_large_image", title: opts.title, description },
   };
 }

@@ -1,5 +1,5 @@
 import { getAllPostsMeta, getPostBySlug, renderPost } from "@/lib/posts";
-import { baseMetadata, postMetadata } from "@/lib/seo";
+import { baseMetadata, journalTitle, postMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Journal from "../../journal";
 
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     ...defaults,
     ...metadata,
-    title: `${meta.title} · Tech Journal`,
+    title: `${meta.title} · ${journalTitle}`,
     alternates: { ...defaults.alternates, ...metadata.alternates },
   };
 }
