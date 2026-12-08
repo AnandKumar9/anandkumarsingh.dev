@@ -27,6 +27,8 @@
 }
 
 .sidebar {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: 1.85rem clamp(1rem, 2vw, 2rem);
   border-right: 1px solid var(--line);
@@ -37,10 +39,11 @@
   .sidebar {
     position: sticky;
     top: 0;
+    z-index: 1;
     align-self: start;
     height: calc(100dvh / var(--desktop-scale, 1));
-    overflow-y: auto;
   }
+  .sidebarContent { min-height: 0; overflow-y: auto; }
 }
 
 .identity { display: grid; gap: .25rem; overflow-wrap: anywhere; }
@@ -60,6 +63,57 @@
 .nav a[aria-current] { background: var(--highlight); font-weight: 650; }
 .nav a[aria-current] svg { color: var(--accent); }
 .sidebar p { color: var(--muted); font-size: .88rem; line-height: 1.65; }
+.sidebarLinks {
+  --links-top-padding: 1.25rem;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  margin-top: auto;
+  padding-top: var(--links-top-padding);
+  color: var(--accent);
+}
+.sidebarLinks a, .emailContact summary { display: grid; place-items: center; padding: .4rem; border-radius: .4rem; }
+.sidebarLinks a:hover, .emailContact summary:hover { background: var(--highlight); }
+.emailContact summary { cursor: pointer; list-style: none; }
+.emailContact summary::-webkit-details-marker { display: none; }
+.emailContact summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.emailTooltip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .35rem .35rem;
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  bottom: calc(100% - var(--links-top-padding));
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: .4rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+  visibility: hidden;
+}
+.emailTooltip button {
+  padding: .2rem .45rem;
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  color: var(--accent);
+  cursor: pointer;
+}
+.emailTooltip button:hover { background: var(--highlight); }
+.emailTooltip button svg { display: block; width: 1rem; height: 1rem; }
+.emailTooltip button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.emailTooltip [role="status"] { grid-column: 1 / -1; }
+.emailTooltip [role="status"]:empty { display: none; }
+.emailContact:hover .emailTooltip,
+.emailContact:has(summary:focus-visible) .emailTooltip,
+.emailTooltip:focus-within,
+.emailContact details[open] + .emailTooltip { visibility: visible; }
 
 .main { width: 100%; max-width: 100rem; min-width: 0; padding: 1rem clamp(1rem, 2vw, 2rem) 2rem; }
 .masthead { margin-bottom: 2rem; }
@@ -161,6 +215,7 @@
   .nav { display: flex; flex-wrap: wrap; border: 0; margin: .65rem 0 0; padding: 0; }
   .nav a { gap: .35rem; padding: .4rem .5rem; font-size: .8rem; }
   .nav svg { width: 1rem; height: 1rem; }
+  .sidebarLinks { --links-top-padding: .75rem; }
   .main { padding-top: 1.4rem; }
 }
 

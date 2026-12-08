@@ -1,4 +1,5 @@
 import Image from "next/image";
+import CopyEmail from "./copy-email";
 import Link from "next/link";
 import { getAllPostsMeta, getAllTags, getFeaturedImage, type PostHeading, type PostMeta } from "@/lib/posts";
 import { journalTitle, journalDescription } from "@/lib/seo";
@@ -15,6 +16,9 @@ const icons = {
   location: "M12 22s7-7 7-13a7 7 0 1 0-14 0c0 6 7 13 7 13zM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   mountain: "M2 19 9 7l4 7 3-5 6 10H2zM7 11l2 2 2-2",
   layers: "m3 9 9-5 9 5-9 5zM3 13l9 5 9-5M3 17l9 5 9-5",
+  email: "M3 5h18v14H3zM3 6l9 7 9-7",
+  linkedin: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 10v7m0-10h.01M12 17v-7m0 3a2.5 2.5 0 0 1 5 0v4",
+  appStore: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 17l6-10m-4 0 6 10M7 14h10",
 } as const;
 
 function Icon({ name }: { name: keyof typeof icons }) {
@@ -106,19 +110,34 @@ export default async function Journal({ view = "home", post }: {
   return (
     <div className={styles.home}>
       <aside className={styles.sidebar}>
-        <Link className={styles.identity} href="/" aria-label="Anand Kumar Singh, home">
-          <span>AKS</span>
-          <strong>Anand Kumar Singh</strong>
-          <small>blog.anandkumarsingh.dev</small>
-        </Link>
-        <nav className={styles.nav} aria-label="Site navigation">
-          {navigation.map(([label, href, icon]) => (
-            <Link key={label} href={href} aria-current={href === page.href ? (post ? "location" : "page") : undefined}>
-              <Icon name={icon} />{label}
-            </Link>
-          ))}
+        <div className={styles.sidebarContent}>
+          <Link className={styles.identity} href="/" aria-label="Anand Kumar Singh, home">
+            <span>AKS</span>
+            <strong>Anand Kumar Singh</strong>
+            <small>blog.anandkumarsingh.dev</small>
+          </Link>
+          <nav className={styles.nav} aria-label="Site navigation">
+            {navigation.map(([label, href, icon]) => (
+              <Link key={label} href={href} aria-current={href === page.href ? (post ? "location" : "page") : undefined}>
+                <Icon name={icon} />{label}
+              </Link>
+            ))}
+          </nav>
+          <p>Engineering notes on iOS, architecture, concurrency and AI.</p>
+        </div>
+        <nav className={styles.sidebarLinks} aria-label="Contact and apps">
+          <a href="https://www.linkedin.com/in/anandkumarsingh9" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn"><Icon name="linkedin" /></a>
+          <a href="https://apps.apple.com/us/app/chronomark/id6767932533" target="_blank" rel="noopener noreferrer" aria-label="Apple App Store (opens in a new tab)" title="Apple App Store"><Icon name="appStore" /></a>
+          <div className={styles.emailContact}>
+            <details>
+              <summary aria-label="Show email address" aria-describedby="sidebar-email"><Icon name="email" /></summary>
+            </details>
+            <div className={styles.emailTooltip}>
+              <span id="sidebar-email">write2anand.kumar@gmail.com</span>
+              <CopyEmail email="write2anand.kumar@gmail.com" />
+            </div>
+          </div>
         </nav>
-        <p>Engineering notes on iOS, architecture, concurrency and AI.</p>
       </aside>
 
       <main className={styles.main}>
