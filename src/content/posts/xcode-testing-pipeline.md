@@ -2,10 +2,10 @@
 title: "Xcode's Testing Pipeline"
 date: "2026-06-20"
 tags: ["xctest", "swift-testing", "xcode", "xctestrun", "xcresult"]
-summary: "The testing infrastructure when working with Apple's ecosystem."
+summary: "The testing binaries and artefacts when working with Apple's ecosystem."
 ---
 
-Testing is essential, but shouldn't be mystical in any way. Apple does of course documents its testing frameworks ([XCTest](https://developer.apple.com/documentation/xctest), [Swift Testing](https://developer.apple.com/documentation/testing/), [XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation)) well but not the things beyond it. To have a meaningful production-grade test pipeline however, you do need to know a few more things about it. 
+Testing is essential, but shouldn't be mystical in any way. Apple does of course document its testing frameworks ([XCTest](https://developer.apple.com/documentation/xctest), [Swift Testing](https://developer.apple.com/documentation/testing/), [XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation)) well but not the things beyond it. To have a meaningful production-grade test pipeline however, you do need to know a few more things about it. 
 
 **XCTest** has been Apple's classical unit testing framework, and **Swift Testing** the newer unit testing framework (introduced in 2024). **XCUIAutomation**, the UI automation testing framework has been around since ~2010 and is still holding strong.
 
