@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getAllPostsMeta, getAllTags, getFeaturedImage, type PostHeading, type PostMeta } from "@/lib/posts";
 import { journalTitle, journalDescription } from "@/lib/seo";
 import TagFilter from "./tag-filter";
+import PostContent from "./post-content";
 import TableOfContents from "./table-of-contents";
 import styles from "./home.module.css";
 
@@ -154,7 +155,7 @@ export default async function Journal({ view = "home", post }: {
                   <PostDate date={post.meta.date} />
                   <PostTags post={post.meta} />
                 </header>
-                <div className="post-content" dangerouslySetInnerHTML={{ __html: post.html }} />
+                <PostContent html={post.html} />
               </article>
             ) : view === "tags" ? (
               <TagFilter

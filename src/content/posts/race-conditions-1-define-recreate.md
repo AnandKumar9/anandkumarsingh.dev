@@ -1,5 +1,5 @@
 ---
-title: "Race Conditions 1: What is a Race Condition, and How Actors Help"
+title: "Race Conditions 1: What is a Race Condition and How Actors Help"
 date: "2026-12-10"
 tags: ["ios", "concurrency"]
 summary: "Simulate a race condition using class, and then address it using actor"

@@ -249,6 +249,34 @@
 .post :global(.post-content) code { font-family: inherit; }
 .post :global(.post-content) :not(pre) > code { background: var(--panel); }
 .post :global(.post-content) pre { overflow-wrap: normal; background: var(--ink); }
+.post :global(.post-code-block) {
+  background: var(--ink);
+  color: #e2e8f0;
+  border-radius: 8px;
+}
+.post :global(.post-code-block) + * { margin-top: var(--post-paragraph-gap); }
+.post :global(.post-code-controls) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+  padding: .5rem .5rem 0;
+  font-size: .8rem;
+}
+.post :global(.post-code-controls) button {
+  flex-shrink: 0;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  padding: .3rem;
+  cursor: pointer;
+}
+.post :global(.post-code-controls) button svg { display: block; width: 1rem; height: 1rem; }
+.post :global(.post-code-controls) button :global(.post-copied-icon),
+.post :global(.post-code-controls) button[data-copied] :global(.post-copy-icon) { display: none; }
+.post :global(.post-code-controls) button[data-copied] :global(.post-copied-icon) { display: block; }
+.post :global(.post-code-controls) button:hover { background: #334155; }
+.post :global(.post-code-controls) button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.post :global(.post-code-block) pre { padding-top: .5rem; }
 .post :global(.post-content) blockquote { border-color: var(--accent); color: inherit; }
 .post :global(.post-content) :is(hr, th, td) { border-color: var(--line); }
 .post :global(.post-content) th { background: var(--panel); }

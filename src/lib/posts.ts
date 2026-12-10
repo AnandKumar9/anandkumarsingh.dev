@@ -107,17 +107,59 @@ function headingText(node: Element): string {
   }).join("");
 }
 
+function codeIcon(className: string, d: string): Element {
+  return {
+    type: "element",
+    tagName: "svg",
+    properties: {
+      className: [className], ariaHidden: "true", viewBox: "0 0 24 24",
+      fill: "none", stroke: "currentColor", strokeWidth: 1.6,
+      strokeLinecap: "round", strokeLinejoin: "round",
+    },
+    children: [{ type: "element", tagName: "path", properties: { d }, children: [] }],
+  };
+}
+
+function copyableCodeBlock(block: Element): Element {
+  return {
+    type: "element",
+    tagName: "div",
+    properties: { className: ["post-code-block"] },
+    children: [{
+      type: "element",
+      tagName: "div",
+      properties: { className: ["post-code-controls"] },
+      children: [
+        { type: "element", tagName: "span", properties: { role: "status" }, children: [] },
+        {
+          type: "element",
+          tagName: "button",
+          properties: { type: "button", dataCopyCode: "", ariaLabel: "Copy code", title: "Copy code" },
+          children: [
+            codeIcon("post-copy-icon", "M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"),
+            codeIcon("post-copied-icon", "m5 12 4 4L19 6"),
+          ],
+        },
+      ],
+    }, block],
+  };
+}
+
 export async function renderPost(markdown: string) {
   const processor = markdownProcessor().use(rehypeStringify);
   const tree = await processor.run(processor.parse(markdown));
   const headings: PostHeading[] = [];
   const ids = new Set<string>();
 
-  function addHeadingIds(node: Root | Element) {
-    for (const child of node.children) {
+  function preparePostElements(node: Root | Element) {
+    for (const [index, child] of node.children.entries()) {
       if (child.type !== "element") continue;
+      if (child.tagName === "pre" && child.children.some((item) => item.type === "element" && item.tagName === "code")) {
+        node.children[index] = copyableCodeBlock(child);
+        continue;
+      }
       if (!/^h[1-6]$/.test(child.tagName)) {
-        addHeadingIds(child);
+        preparePostElements(child);
         continue;
       }
       if (child.properties.id === "footnote-label") continue;
@@ -133,7 +175,7 @@ export async function renderPost(markdown: string) {
     }
   }
 
-  addHeadingIds(tree);
+  preparePostElements(tree);
   return { html: processor.stringify(tree), headings };
 }
 
