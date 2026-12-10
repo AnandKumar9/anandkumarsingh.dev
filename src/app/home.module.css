@@ -239,6 +239,26 @@
 .tagResults > p { margin-top: .5rem; color: var(--muted); font-size: .86rem; }
 
 .post { overflow-wrap: anywhere; }
+.scrollPercentage { display: none; }
+@media (width > 68rem) {
+  .scrollPercentage {
+    position: fixed;
+    right: .5rem;
+    bottom: .75rem;
+    z-index: 2;
+    display: block;
+    min-width: 4ch;
+    padding: .2rem .4rem;
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    background: var(--panel);
+    color: var(--accent);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    pointer-events: none;
+  }
+}
 .post .masthead { padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
 .post .date { display: inline-block; margin-top: .65rem; }
 .post :global(.post-content) { color: var(--muted); }

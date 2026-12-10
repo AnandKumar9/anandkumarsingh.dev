@@ -5,6 +5,7 @@ import { getAllPostsMeta, getAllTags, getFeaturedImage, type PostHeading, type P
 import { journalTitle, journalDescription } from "@/lib/seo";
 import TagFilter from "./tag-filter";
 import PostContent from "./post-content";
+import ScrollPercentage from "./scroll-percentage";
 import TableOfContents from "./table-of-contents";
 import styles from "./home.module.css";
 
@@ -156,6 +157,7 @@ export default async function Journal({ view = "home", post }: {
                   <PostTags post={post.meta} />
                 </header>
                 <PostContent html={post.html} />
+                <ScrollPercentage />
               </article>
             ) : view === "tags" ? (
               <TagFilter
