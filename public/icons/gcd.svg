@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke-width="1.4">
+    <rect x="9.5" y="1" width="13" height="26.5" rx="2.5"/>
+    <path d="M14.5 27.5V31h3v-3.5"/>
+    <path d="M9.5 4.5H5l4.5 4m0 4H5l4.5 4m0 4H5l4.5 4m13-20H27l-4.5 4m0 4H27l-4.5 4m0 4H27l-4.5 4"/>
+  </g>
+  <g stroke-width="1.15">
+    <circle cx="16" cy="6.25" r="3.55"/>
+    <circle cx="16" cy="14.25" r="3.55"/>
+    <circle cx="16" cy="22.25" r="3.55"/>
+    <!-- G, C, D drawn as paths so the letters render consistently in the mask. -->
+    <path d="M17.25 5.15a1.65 1.65 0 1 0 0 2.2v-.9h-1.1"/>
+    <path d="M17.25 13.15a1.65 1.65 0 1 0 0 2.2"/>
+    <path d="M14.85 20.6h.75a1.65 1.65 0 0 1 0 3.3h-.75z"/>
+  </g>
+</svg>
