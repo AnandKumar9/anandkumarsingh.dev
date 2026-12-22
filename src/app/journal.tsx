@@ -1,3 +1,4 @@
+import ExitPartyGraph from "./exit-party-graph";
 import Image from "next/image";
 import CopyEmail from "./copy-email";
 import Link from "next/link";
@@ -25,7 +26,7 @@ const icons = {
 
 function Icon({ name }: { name: keyof typeof icons }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <svg className={styles.icon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d={icons[name]} />
     </svg>
   );
@@ -157,6 +158,7 @@ export default async function Journal({ view = "home", post }: {
                   <PostTags post={post.meta} />
                 </header>
                 <PostContent html={post.html} />
+                {post.meta.slug === "mandelverse-exit-party" && <ExitPartyGraph />}
                 <ScrollPercentage />
               </article>
             ) : view === "tags" ? (

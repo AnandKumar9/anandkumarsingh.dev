@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "d3-selection": "^3.0.1",
+    "d3-zoom": "^3.0.1",
     "gray-matter": "^4.0.3",
     "next": "16.1.1",
     "react": "19.2.3",
@@ -22,6 +24,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/d3-selection": "^3.0.14",
+    "@types/d3-zoom": "^3.0.9",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

@@ -1,0 +1,122 @@
+.section {
+  position: relative;
+  margin-block: 1.5rem;
+}
+
+.toolbar, .buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.toolbar {
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.toolbar select, .toolbar button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.toolbar select {
+  margin-inline-start: 0.5rem;
+}
+
+.viewport {
+  --connection-color: #7894b4;
+  color: #182d46;
+  background: #f4f8fd;
+  border: 1px solid #b5c8df;
+  border-radius: 0.5rem;
+  overflow: auto;
+}
+
+.viewport svg {
+  display: block;
+  width: 100%;
+  min-width: 44rem;
+  height: auto;
+  cursor: grab;
+}
+
+.edge {
+  stroke: var(--connection-color);
+  stroke-width: 2.75;
+}
+
+.edgeHoverTarget {
+  stroke: transparent;
+  stroke-width: 10px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+}
+
+@media (any-pointer: coarse) {
+  .edgeHoverTarget {
+    stroke-width: 24px;
+  }
+}
+
+.edgeTooltip {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 4px));
+  width: max-content;
+  max-width: min(16rem, 90vw);
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.35rem;
+  background: #182d46;
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.arrow {
+  fill: var(--connection-color);
+}
+
+.character text {
+  fill: currentColor;
+  font-size: 14px;
+  text-anchor: middle;
+}
+
+.character {
+  cursor: pointer;
+}
+
+.character text {
+  paint-order: stroke;
+  stroke: #f4f8fd;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.character circle {
+  fill: #fff;
+  stroke: #6684a8;
+}
+
+.character[data-gender="male"] circle {
+  fill: #d0e5ff;
+}
+
+.character[data-gender="female"] circle {
+  fill: #fce0eb;
+}
+
+.character[aria-pressed="true"] circle, .character:focus-visible circle {
+  stroke: #1c5b9d;
+  stroke-width: 3;
+}
+
+.details {
+  margin-top: 0.75rem;
+}

@@ -15,7 +15,7 @@
 
 .home a:hover { color: var(--accent); }
 .home a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.home svg { width: 1.35rem; height: 1.35rem; flex: none; }
+.home :where(.icon) { width: 1.35rem; height: 1.35rem; flex: none; }
 .home section[id] { scroll-margin-top: 1rem; }
 
 @media (min-width: 68rem) {
