@@ -3,7 +3,7 @@
 import { select } from "d3-selection";
 import { zoom, zoomIdentity } from "d3-zoom";
 import { useEffect, useId, useRef, useState } from "react";
-import { characterGenders, characters, connections, type CharacterId } from "./exit-party-data";
+import { characterGenders, characterSides, characters, connections, type CharacterId } from "./exit-party-data";
 import styles from "./exit-party-graph.module.css";
 
 const characterIds = Object.keys(characters) as CharacterId[];
@@ -42,6 +42,36 @@ function nodeRadius(id: CharacterId) {
 function svgCoordinate(value: number) {
   // Stabilize SVG attributes across server and browser floating-point calculations.
   return value.toFixed(3);
+}
+
+function connectionPath(
+  key: string,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  startPadding: number,
+  endPadding: number,
+) {
+  // Seed each curve from its endpoints so it stays put when the graph rerenders.
+  let seed = 0;
+  for (const character of key) seed = (Math.imul(seed, 31) + character.charCodeAt(0)) >>> 0;
+  const variation = (seed % 101) / 50 - 1;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const distance = Math.hypot(dx, dy);
+  const bend = variation * Math.min(distance * 0.16, 26);
+  const controlX = (x1 + x2) / 2 - (dy / distance) * bend;
+  const controlY = (y1 + y2) / 2 + (dx / distance) * bend;
+
+  // Inset along the curve's endpoint directions so the arrowheads clear the nodes.
+  const startInset = startPadding / Math.hypot(controlX - x1, controlY - y1);
+  const endInset = endPadding / Math.hypot(controlX - x2, controlY - y2);
+  const startX = x1 + (controlX - x1) * startInset;
+  const startY = y1 + (controlY - y1) * startInset;
+  const endX = x2 + (controlX - x2) * endInset;
+  const endY = y2 + (controlY - y2) * endInset;
+  return `M${svgCoordinate(startX)} ${svgCoordinate(startY)} Q${svgCoordinate(controlX)} ${svgCoordinate(controlY)} ${svgCoordinate(endX)} ${svgCoordinate(endY)}`;
 }
 
 function characterNeighborhood(id: CharacterId | "") {
@@ -160,30 +190,20 @@ export default function ExitPartyGraph() {
           <g ref={graph}>
             {sharedTargets.map((to) => {
               const [, x, y] = characters[to];
-              const dx = x - sharedX;
-              const dy = y - sharedY;
-              const inset = (nodeRadius(to) + 2) / Math.hypot(dx, dy);
+              const path = connectionPath(to, sharedX, sharedY, x, y, 0, nodeRadius(to) + 2);
               return (
-                <line key={to} className={styles.edge} x1={sharedX} y1={sharedY}
-                  x2={svgCoordinate(x - dx * inset)} y2={svgCoordinate(y - dy * inset)}
+                <path key={to} className={styles.edge} d={path}
                   markerEnd={`url(#${arrow})`}
                   opacity={!active || relatedBranches.includes(to) ? 1 : 0.18} />
               );
             })}
             {connections.map(([from, to, label, both]) => {
+              const counterparts = label === "Counterparts";
               const [, x1, y1] = characters[from];
               const [, x2, y2] = characters[to];
-              const dx = x2 - x1;
-              const dy = y2 - y1;
-              const distance = Math.hypot(dx, dy);
-              const startInset = (nodeRadius(from) + 2) / distance;
-              const endInset = (nodeRadius(to) + 2) / distance;
-              const endpoints = {
-                x1: svgCoordinate(x1 + dx * startInset),
-                y1: svgCoordinate(y1 + dy * startInset),
-                x2: svgCoordinate(x2 - dx * endInset),
-                y2: svgCoordinate(y2 - dy * endInset),
-              };
+              const path = connectionPath(
+                `${from}-${to}`, x1, y1, x2, y2, nodeRadius(from) + 2, nodeRadius(to) + 2,
+              );
               const showTooltip = label ? (event: React.MouseEvent<SVGGElement>) => {
                 const bounds = event.currentTarget.closest("section")?.getBoundingClientRect();
                 if (bounds) {
@@ -215,21 +235,29 @@ export default function ExitPartyGraph() {
                     event.stopPropagation();
                     showTooltip(event);
                   } : undefined}>
-                  {label && <line {...endpoints} className={styles.edgeHoverTarget} />}
-                  <line {...endpoints} className={styles.edge}
-                    markerStart={both ? `url(#${arrow})` : undefined} markerEnd={`url(#${arrow})`} />
+                  {label && <path d={path} className={styles.edgeHoverTarget} />}
+                  <path d={path} className={counterparts ? `${styles.edge} ${styles.counterpartsEdge}` : styles.edge}
+                    markerStart={both && !counterparts ? `url(#${arrow})` : undefined}
+                    markerEnd={counterparts ? undefined : `url(#${arrow})`} />
+                  {counterparts && (
+                    <g className={styles.counterpartsEndpoints} aria-hidden="true">
+                      <circle cx={x1} cy={y1} r={nodeRadius(from) + 2} />
+                      <circle cx={x2} cy={y2} r={nodeRadius(to) + 2} />
+                    </g>
+                  )}
                 </g>
               );
             })}
             {characterIds.map((id) => {
               const [name, x, y, description] = characters[id];
               const radius = nodeRadius(id);
+              const side = characterSides[id];
               const labelX = labelOffsets[id] ?? 0;
               const activate = () => activateNode(id);
               return (
                 <g key={id} data-character={id} data-gender={characterGenders[id]} className={styles.character} transform={`translate(${x},${y})`}
                   opacity={!active || visible.has(id) ? 1 : 0.35}
-                  role="button" tabIndex={0} aria-label={name} aria-pressed={active === id}
+                  role="button" tabIndex={0} aria-label={side ? `${name}, ${side}-side` : name} aria-pressed={active === id}
                   onClick={activate} onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
@@ -239,6 +267,13 @@ export default function ExitPartyGraph() {
                   <title>{description ? `${name} — ${description}` : name}</title>
                   <g>
                     <circle r={radius} />
+                    {side && (
+                      <g className={styles.sideBadge} data-side={side}
+                        transform={`translate(${radius + 5},${-radius - 5})`} aria-hidden="true">
+                        <rect x={-11} y={-11} width={22} height={22} rx={5} />
+                        <text y={5}>{side}</text>
+                      </g>
+                    )}
                     <text x={labelX} y={radius + 18}>{name}</text>
                   </g>
                 </g>
@@ -255,9 +290,13 @@ export default function ExitPartyGraph() {
       <div className={styles.details} aria-live="polite">
         {active ? <>
           <strong>{characters[active][0]}</strong>
+          {characterSides[active] && <> ({characterSides[active]}-side)</>}
           {characters[active][3] && <p>{characters[active][3]}</p>}
           {(related.length > 0 || relatedBranches.length > 0) && <ul>{related.map(([from, to, label, both]) => (
-            <li key={`${from}-${to}`}><span title={label || undefined}>{characters[from][0]} {both ? "↔" : "→"} {characters[to][0]}</span></li>
+            <li key={`${from}-${to}`}>
+              {characters[from][0]} {label === "Counterparts" ? "and" : both ? "↔" : "→"} {characters[to][0]}
+              {label && <> ({label})</>}
+            </li>
           ))}{relatedBranches.map((to) => (
             <li key={to}>{sharedName} → {characters[to][0]}</li>
           ))}</ul>}

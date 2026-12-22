@@ -45,9 +45,28 @@
   cursor: grab;
 }
 
+.edge, .edgeHoverTarget {
+  fill: none;
+}
+
 .edge {
   stroke: var(--connection-color);
   stroke-width: 2.75;
+}
+
+.counterpartsEdge, .counterpartsEndpoints {
+  stroke: #6d28a8;
+  stroke-width: 2.75;
+}
+
+.counterpartsEdge {
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.counterpartsEndpoints {
+  fill: none;
+  pointer-events: none;
 }
 
 .edgeHoverTarget {
@@ -115,6 +134,25 @@
 .character[aria-pressed="true"] circle, .character:focus-visible circle {
   stroke: #1c5b9d;
   stroke-width: 3;
+}
+
+.sideBadge rect {
+  stroke: #f4f8fd;
+}
+
+.sideBadge[data-side="A"] rect {
+  fill: #0f766e;
+}
+
+.sideBadge[data-side="B"] rect {
+  fill: #6d28a8;
+}
+
+.sideBadge text {
+  fill: #fff;
+  stroke: none;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .details {
