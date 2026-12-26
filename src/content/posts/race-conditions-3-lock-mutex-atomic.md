@@ -58,7 +58,7 @@ nonisolated final class CounterOSAllocatedUnfairLock: SwiftPrimitiveConcurrencyT
 
 ## Mutex
 
-[Mutex](https://developer.apple.com/documentation/synchronization/mutex) (~Mutual Exclusion Lock) is very much like OSAllocatedUnfairLock, and the only real difference between them is how they internally implement copying, i.e. what happens when `lock1=lock2` is done. UnfairLock can allow underlying state to be copied and mutated from outside but Mutex does not and is hence safer.
+[Mutex](https://developer.apple.com/documentation/synchronization/mutex) (~Mutual Exclusion Lock) is very much like OSAllocatedUnfairLock.
 
 ```
 nonisolated final class CounterMutex: SwiftPrimitiveConcurrencyTester {
@@ -78,11 +78,17 @@ nonisolated final class CounterMutex: SwiftPrimitiveConcurrencyTester {
 }
 ```
 
+The difference mainly lies in two aspects.
+
+ One is that OSAllocatedUnfairLock is copyable, whereas Mutex is not. What it means is that you can do a  `lock1 = lock2` with the former but not with the latter. It doesn't matter much, the only hypothetical thing here is that if you were to start copying locks will-nilly and pass it around then it may not be apparent in various parts of the codebase that all these lock variables are basically the same lock. Really, to me this in particular is a hypothetical limitation.
+
+The more meaningful differene is that Mutex being introduced with Swift 6, offers better when ownership and isolation checks when non-Sendable values enter or leave the protected state. It does not simply rely on the protected state conforming to `Sendable` alone.
+
 > A USP for locks/mutex is that they do not require await able/asynchronous code at callsite. But it doesn't mean they will not block the thread while they do their work.
 
 ## Atomic
 
-[Atomic](https://developer.apple.com/documentation/synchronization/atomic) is even more low level, its API is similar. ts USP however is that like Swift Concurrency tasks, it can free up the thread for other things while the atomic does its work (that is not something that locks and mutex allow). The term for this thing is **lock-free progress**.
+[Atomic](https://developer.apple.com/documentation/synchronization/atomic) is even more low level, its API is similar. Its USP however is that like Swift Concurrency tasks, it can free up the thread for other things while the atomic does its work (that is not something that locks and mutex allow). The term for this thing is **lock-free progress**.
 
 ```
 nonisolated final class CounterAtomic: SwiftPrimitiveConcurrencyTester {
@@ -100,6 +106,6 @@ nonisolated final class CounterAtomic: SwiftPrimitiveConcurrencyTester {
 
 ## Conclusion
 
-Locks, Mutex, and Atomic can look easy enough and they work well. They are lower level primitives though, and have more undocumented behavior. In general, its better to work with higher level constructs such as actors and GCD if they do the job. Now, that we have looked at various ways to avoid race conditions across the three articles we will next look at all of them together and try to make a one look rubric summarizing them all.
+Locks, Mutex, and Atomic can look easy enough and they work well. They are lower level primitives though, and have more undocumented behavior. In general, its better to work with higher level constructs such as actors and GCD if they do the job. The flip side however is that being lower level primitives, they will usually be faster and result in better performance. That matters when the codebase really needs a very high degree of concurrency.
 
 A companion codebase for this series is available in my [GitHub](https://github.com/AnandKumar9/RaceConditions-Apple).

@@ -92,7 +92,7 @@
   border-radius: 0.35rem;
   background: #182d46;
   color: #fff;
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 1.3;
   pointer-events: none;
 }
@@ -103,7 +103,7 @@
 
 .character text {
   fill: currentColor;
-  font-size: 14px;
+  font-size: 18px;
   text-anchor: middle;
 }
 
@@ -151,7 +151,7 @@
 .sideBadge text {
   fill: #fff;
   stroke: none;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
 }
 

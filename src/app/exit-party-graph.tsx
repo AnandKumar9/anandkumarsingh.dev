@@ -4,6 +4,10 @@ import { select } from "d3-selection";
 import { zoom, zoomIdentity } from "d3-zoom";
 import { useEffect, useId, useRef, useState } from "react";
 import { characterGenders, characterSides, characters, connections, type CharacterId } from "./exit-party-data";
+
+function isCounterpart(label?: string) {
+  return label === "Counterpart" || label === "Counterparts";
+}
 import styles from "./exit-party-graph.module.css";
 
 const characterIds = Object.keys(characters) as CharacterId[];
@@ -36,7 +40,7 @@ for (const [from, to, , both] of connections) {
 }
 
 function nodeRadius(id: CharacterId) {
-  return 7 + 2 * (outgoingCounts.get(id) ?? 0);
+  return 11 + 2 * (outgoingCounts.get(id) ?? 0);
 }
 
 function svgCoordinate(value: number) {
@@ -198,7 +202,7 @@ export default function ExitPartyGraph() {
               );
             })}
             {connections.map(([from, to, label, both]) => {
-              const counterparts = label === "Counterparts";
+              const counterparts = isCounterpart(label);
               const [, x1, y1] = characters[from];
               const [, x2, y2] = characters[to];
               const path = connectionPath(
@@ -270,8 +274,8 @@ export default function ExitPartyGraph() {
                     {side && (
                       <g className={styles.sideBadge} data-side={side}
                         transform={`translate(${radius + 5},${-radius - 5})`} aria-hidden="true">
-                        <rect x={-11} y={-11} width={22} height={22} rx={5} />
-                        <text y={5}>{side}</text>
+                        <rect x={-13} y={-13} width={26} height={26} rx={5} />
+                        <text y={6}>{side}</text>
                       </g>
                     )}
                     <text x={labelX} y={radius + 18}>{name}</text>
@@ -294,7 +298,7 @@ export default function ExitPartyGraph() {
           {characters[active][3] && <p>{characters[active][3]}</p>}
           {(related.length > 0 || relatedBranches.length > 0) && <ul>{related.map(([from, to, label, both]) => (
             <li key={`${from}-${to}`}>
-              {characters[from][0]} {label === "Counterparts" ? "and" : both ? "↔" : "→"} {characters[to][0]}
+              {characters[from][0]} {isCounterpart(label) ? "and" : both ? "↔" : "→"} {characters[to][0]}
               {label && <> ({label})</>}
             </li>
           ))}{relatedBranches.map((to) => (
