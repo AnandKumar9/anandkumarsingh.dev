@@ -100,6 +100,10 @@ export default async function Journal({ view = "home", post }: {
   post?: { meta: PostMeta; html: string; headings: PostHeading[] };
 }) {
   const page = journalPages[view];
+  const hasExitPartyGraph = post?.meta.slug === "mandelverse-exit-party";
+  const [introHtml, afterGraphHtml] = hasExitPartyGraph
+    ? post.html.split("<p>[exit-party-graph]</p>")
+    : [post?.html ?? ""];
   const posts = getAllPostsMeta();
   const tags = getAllTags();
   const notes = posts.filter((post) => post.tags.some((tag) => tag.trim().toLowerCase() === "notes"));
@@ -157,8 +161,9 @@ export default async function Journal({ view = "home", post }: {
                   <PostDate date={post.meta.date} />
                   <PostTags post={post.meta} />
                 </header>
-                <PostContent html={post.html} />
-                {post.meta.slug === "mandelverse-exit-party" && <ExitPartyGraph />}
+                <PostContent html={introHtml} />
+                {hasExitPartyGraph && <ExitPartyGraph />}
+                {afterGraphHtml && <PostContent html={afterGraphHtml} />}
                 <ScrollPercentage />
               </article>
             ) : view === "tags" ? (

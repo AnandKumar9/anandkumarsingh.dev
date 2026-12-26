@@ -15,17 +15,77 @@
   margin-bottom: 0.75rem;
 }
 
-.toolbar select, .toolbar button {
+.toolbar select {
   font: inherit;
   color: inherit;
   background: transparent;
   border: 1px solid currentColor;
   border-radius: 0.35rem;
   padding: 0.25rem 0.5rem;
+  margin-inline-start: 0.5rem;
 }
 
-.toolbar select {
-  margin-inline-start: 0.5rem;
+.buttons {
+  gap: 0;
+}
+
+.buttons button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--control-color, var(--muted));
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buttons button[data-side="A"] {
+  --control-color: #0f766e;
+}
+
+.buttons button[data-side="B"], .buttons button[aria-pressed="true"]:not([data-side]) {
+  --control-color: #6d28a8;
+}
+
+.buttons button:hover, .buttons button[aria-pressed="true"] {
+  background: radial-gradient(circle closest-side, color-mix(in srgb, currentColor 10%, transparent) 83%, transparent 85%);
+}
+
+.buttons button[aria-pressed="true"]::after {
+  position: absolute;
+  inset-block-end: 0.3rem;
+  inline-size: 0.25rem;
+  block-size: 0.25rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.buttons button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+@media (pointer: fine) and (not (any-pointer: coarse)) {
+  .buttons button {
+    inline-size: 1.75rem;
+  }
+}
+
+.buttons svg {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .viewport {
@@ -129,6 +189,22 @@
 
 .character[data-gender="female"] circle {
   fill: #fce0eb;
+}
+
+.character[data-cross-side-dotted] > g > circle {
+  fill: #aebfd3;
+}
+
+.character[data-cross-side-dotted][data-gender="male"] > g > circle {
+  fill: #82afe2;
+}
+
+.character[data-cross-side-dotted][data-gender="female"] > g > circle {
+  fill: #df9bb7;
+}
+
+.character[data-cross-side-dotted] > g > text {
+  font-weight: 700;
 }
 
 .character[aria-pressed="true"] circle, .character:focus-visible circle {
