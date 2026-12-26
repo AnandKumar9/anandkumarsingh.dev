@@ -15,14 +15,8 @@
   margin-bottom: 0.75rem;
 }
 
-.toolbar select {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 0.35rem;
-  padding: 0.25rem 0.5rem;
-  margin-inline-start: 0.5rem;
+.toolbar .instruction {
+  margin: 0;
 }
 
 .buttons {
@@ -231,6 +225,6 @@
   font-weight: 700;
 }
 
-.details {
+.details:not(:empty) {
   margin-top: 0.75rem;
 }

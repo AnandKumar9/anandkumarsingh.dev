@@ -10,9 +10,6 @@ function isCounterpart(label?: string) {
   return label === "Counterpart" || label === "Counterparts";
 }
 const characterIds = Object.keys(characters) as CharacterId[];
-const alphabeticalCharacterIds = [...characterIds].sort((left, right) =>
-  characters[left][0].localeCompare(characters[right][0], "en"),
-);
 const crossSideDottedNodes = new Set(connections.flatMap(([from, to, label, , dotted = isCounterpart(label)]) => {
   const fromSide = characterSides[from];
   const toSide = characterSides[to];
@@ -261,16 +258,7 @@ export default function ExitPartyGraph() {
   return (
     <section className={styles.section} aria-label="Exit Party character graph">
       <div className={styles.toolbar}>
-        <label>
-          Character
-          <select value={active} onChange={(event) => {
-            setGroupFocus("");
-            setActive(event.target.value as CharacterId | "");
-          }}>
-            <option value="">All characters</option>
-            {alphabeticalCharacterIds.map((id) => <option key={id} value={id}>{characters[id][0]}</option>)}
-          </select>
-        </label>
+        <p className={styles.instruction}>Click on a character to see their connections</p>
         <div className={styles.buttons}>
           {(["A", "B"] as const).map((side) => (
             <button key={side} type="button" title={`Side ${side}`} aria-label={`Side ${side}`}
@@ -404,8 +392,8 @@ export default function ExitPartyGraph() {
           ))}{relatedBranches.map((to) => (
             <li key={to}>{sharedName} → {characters[to][0]} ({sharedLabels[to]})</li>
           ))}</ul>}
-        </> : <p>{showCounterparts ? "Showing counterparts across A-Side and B-Side."
-          : groupFocus ? `Showing ${groupFocus}-Side characters.` : "Select a character to see their connections."}</p>}
+        </> : groupFocus && <p>{showCounterparts ? "Showing counterparts across A-Side and B-Side."
+          : `Showing ${groupFocus}-Side characters.`}</p>}
       </div>
     </section>
   );

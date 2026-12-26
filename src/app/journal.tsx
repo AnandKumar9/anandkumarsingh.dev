@@ -13,7 +13,7 @@ import styles from "./home.module.css";
 const icons = {
   home: "M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10",
   article: "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6",
-  note: "M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5",
+  aside: "M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5",
   tag: "M3 4h8l10 10-7 7L3 10zM7 8h.01",
   about: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 11v6m0-10h.01",
   location: "M12 22s7-7 7-13a7 7 0 1 0-14 0c0 6 7 13 7 13zM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
@@ -35,7 +35,7 @@ function Icon({ name }: { name: keyof typeof icons }) {
 const navigation = [
   ["Home", "/", "home"],
   ["Articles", "/articles", "article"],
-  ["Notes", "#notes", "note"],
+  ["Asides", "/asides", "aside"],
   ["Tags", "/tags", "tag"],
   ["About", "#about", "about"],
 ] as const;
@@ -51,11 +51,19 @@ function PostDate({ date }: { date: string }) {
   return <time className={styles.date} dateTime={date}>{label}</time>;
 }
 
+function isAsidesTag(tag: string) {
+  return tag.trim().toLowerCase() === "asides";
+}
+
+function tagHref(tag: string) {
+  return isAsidesTag(tag) ? "/asides" : `/tags/${encodeURIComponent(tag)}`;
+}
+
 function PostTags({ post }: { post: PostMeta }) {
   return (
     <ul className={styles.chips} aria-label="Topics">
       {post.tags.map((tag) => (
-        <li key={tag}><Link href={`/tags/${encodeURIComponent(tag)}`}>{tag}</Link></li>
+        <li key={tag}><Link href={tagHref(tag)}>{tag}</Link></li>
       ))}
     </ul>
   );
@@ -83,7 +91,7 @@ function TagList({ tags }: { tags: ReturnType<typeof getAllTags> }) {
   return (
     <ul className={`${styles.chips} ${styles.topics}`}>
       {tags.map(({ tag, count }) => (
-        <li key={tag}><Link href={`/tags/${encodeURIComponent(tag)}`}>{tag} ({count})</Link></li>
+        <li key={tag}><Link href={{ pathname: "/tags", query: { tag } }}>{tag} ({count})</Link></li>
       ))}
     </ul>
   );
@@ -92,6 +100,7 @@ function TagList({ tags }: { tags: ReturnType<typeof getAllTags> }) {
 const journalPages = {
   home: { href: "/", title: journalTitle },
   articles: { href: "/articles", title: "Articles" },
+  asides: { href: "/asides", title: "Asides" },
   tags: { href: "/tags", title: "Tags" },
 };
 
@@ -100,18 +109,23 @@ export default async function Journal({ view = "home", post }: {
   post?: { meta: PostMeta; html: string; headings: PostHeading[] };
 }) {
   const page = journalPages[view];
+  const activeNavHref = post?.meta.tags.some(isAsidesTag) ? journalPages.asides.href : page.href;
   const hasExitPartyGraph = post?.meta.slug === "mandelverse-exit-party";
   const [introHtml, afterGraphHtml] = hasExitPartyGraph
     ? post.html.split("<p>[exit-party-graph]</p>")
     : [post?.html ?? ""];
   const posts = getAllPostsMeta();
   const tags = getAllTags();
-  const notes = posts.filter((post) => post.tags.some((tag) => tag.trim().toLowerCase() === "notes"));
-  const articles = posts.filter((post) => !notes.includes(post));
+  const asides = posts.filter((post) => post.tags.some(isAsidesTag));
+  const articles = posts.filter((post) => !asides.includes(post));
   const featured = view === "home" ? articles.find((article) => article.featured) ?? articles[0] : undefined;
-  const listedArticles = view === "articles"
-    ? articles
+  const listedPosts = view === "asides" ? asides : view === "articles" ? articles
     : articles.filter((article) => article !== featured).slice(0, 5);
+  const listId = view === "asides" ? "asides" : "articles";
+  const listTitle = view === "asides" ? "All Asides" : view === "articles" ? "All Articles" : "Latest Articles";
+  const showTags = view !== "tags" && view !== "asides";
+  const showLatestAsides = view !== "articles" && view !== "asides";
+  const railLabel = ["Author", showTags && "topics", showLatestAsides && "latest asides"].filter(Boolean).join(", ");
   const featuredImage = featured && await getFeaturedImage(featured.slug);
 
   return (
@@ -124,13 +138,16 @@ export default async function Journal({ view = "home", post }: {
             <small>blog.anandkumarsingh.dev</small>
           </Link>
           <nav className={styles.nav} aria-label="Site navigation">
-            {navigation.map(([label, href, icon]) => (
-              <Link key={label} href={href} aria-current={href === page.href ? (post ? "location" : "page") : undefined}>
+            {navigation.map(([label, href, icon]) => href === "#about" ? (
+              <a key={label} href={href}>
+                <Icon name={icon} />{label}
+              </a>
+            ) : (
+              <Link key={label} href={href} aria-current={href === activeNavHref ? (post ? "location" : "page") : undefined}>
                 <Icon name={icon} />{label}
               </Link>
             ))}
           </nav>
-          <p>Engineering notes on iOS, architecture, concurrency and AI.</p>
         </div>
         <nav className={styles.sidebarLinks} aria-label="Contact and apps">
           <a href="https://www.linkedin.com/in/anandkumarsingh9" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn"><Icon name="linkedin" /></a>
@@ -150,7 +167,7 @@ export default async function Journal({ view = "home", post }: {
       <main className={styles.main}>
         {!post && <header className={styles.masthead}>
           <h1>{page.title}<span aria-hidden="true">_</span></h1>
-          <p>{journalDescription}</p>
+          <p>{view === "asides" ? "Random musings and pursuits. Not much tech here." : journalDescription}</p>
         </header>}
         <div className={styles.columns}>
           <div className={styles.feed}>
@@ -196,10 +213,10 @@ export default async function Journal({ view = "home", post }: {
                     <Link className={styles.arrow} href={`/posts/${featured.slug}`} aria-label={`Read ${featured.title}`}>→</Link>
                   </section>
                 )}
-                <section id="articles" aria-labelledby="articles-heading">
-                  <h2 className={styles.heading} id="articles-heading">{view === "articles" ? "All Articles" : "Latest Articles"}</h2>
+                <section id={listId} aria-labelledby={`${listId}-heading`}>
+                  <h2 className={styles.heading} id={`${listId}-heading`}>{listTitle}</h2>
                   <ul className={styles.articles}>
-                    {listedArticles.map((post) => (
+                    {listedPosts.map((post) => (
                       <ArticleRow key={post.slug} post={post} />
                     ))}
                   </ul>
@@ -209,7 +226,7 @@ export default async function Journal({ view = "home", post }: {
           </div>
 
           {post && post.headings.length > 1 ? <TableOfContents headings={post.headings} /> : (
-          <aside className={styles.rail} aria-label="Author, topics and notes">
+          <aside className={styles.rail} aria-label={railLabel}>
             <section id="about" aria-labelledby="about-heading">
               <h2 className={styles.heading} id="about-heading">About Me</h2>
               <div className={styles.about}>
@@ -222,7 +239,7 @@ export default async function Journal({ view = "home", post }: {
                 />
                 <div>
                   <h3>Anand Kumar Singh</h3>
-                  <p>I write about iOS development, software architecture, concurrency and practical uses of AI.</p>
+                  <p>I write about mobile development, software architecture, and practical uses of AI.</p>
                 </div>
               </div>
               <p className={styles.aboutRole}>I work as a Staff Mobile Engineer at Capital One.</p>
@@ -243,25 +260,27 @@ export default async function Journal({ view = "home", post }: {
                 </ul>
               </div>
             </section>
-            {view !== "tags" && (
+            {showTags && (
               <section id="tags" aria-labelledby="tags-heading">
                 <h2 className={styles.heading} id="tags-heading">Tags</h2>
                 <TagList tags={tags} />
               </section>
             )}
-            <section id="notes" aria-labelledby="notes-heading">
-              <h2 className={styles.heading} id="notes-heading">Latest Notes</h2>
-              <ul className={styles.notes}>
-                {notes.slice(0, 3).map((post) => (
-                  <li key={post.slug}>
-                    <Icon name="note" />
-                    <Link href={`/posts/${post.slug}`}>{post.title}</Link>
-                    <PostDate date={post.date} />
-                  </li>
-                ))}
-              </ul>
-              {notes.length > 0 && <Link className={styles.allNotes} href={`/tags/${encodeURIComponent(tags.find(({ tag }) => tag.trim().toLowerCase() === "notes")?.tag ?? "notes")}`}>View all notes →</Link>}
-            </section>
+            {showLatestAsides && (
+              <section id="asides" aria-labelledby="asides-heading">
+                <h2 className={styles.heading} id="asides-heading">Latest Asides</h2>
+                <ul className={styles.asides}>
+                  {asides.slice(0, 3).map((post) => (
+                    <li key={post.slug}>
+                      <Icon name="aside" />
+                      <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                      <PostDate date={post.date} />
+                    </li>
+                  ))}
+                </ul>
+                {asides.length > 0 && <Link className={styles.allAsides} href="/asides">View all asides →</Link>}
+              </section>
+            )}
           </aside>
           )}
         </div>

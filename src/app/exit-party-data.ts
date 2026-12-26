@@ -29,7 +29,7 @@ export const characters = {
   sebastian: ["Sebastian", 305, 475, "Young arts fan who came to visit"],
   cole: ["Cole", 115, 447],
   aurelie: ["Aurélie", 105, 537],
-  obie: ["Aubie", 155, 615],
+  obie: ["Obie", 155, 615],
   marie: ["Marie-Eve", 260, 610],
   chris: ["Chris Jasper", 208, 340, "Australian man Felix was speaking with at the bar"],
   ilieva: ["Ilieva", 520, 110, "Ari’s childhood friend"],
@@ -81,6 +81,9 @@ export const characterSides: Partial<Record<CharacterId, "A" | "B">> = {
   len: "B",
   marlowe: "B",
   samir: "B",
+  hugo: "B",
+  violet: "B",
+  mo: "B",
 };
 
 export const characterGenders: Partial<Record<CharacterId, "male" | "female">> = {
@@ -98,6 +101,7 @@ export const characterGenders: Partial<Record<CharacterId, "male" | "female">> =
   dancer: "male",
   eduardo: "male",
   cole: "male",
+  obie: "male",
   sebastian: "male",
   chris: "male",
   samir: "male",

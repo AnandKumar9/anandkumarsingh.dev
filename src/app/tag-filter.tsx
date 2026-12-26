@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { Fragment, Suspense, useState, type ReactNode } from "react";
 import styles from "./home.module.css";
 
 type TagFilterProps = {
@@ -12,8 +13,24 @@ function normalizeTag(tag: string) {
   return tag.trim().toLowerCase();
 }
 
-export default function TagFilter({ tags, posts }: TagFilterProps) {
-  const [selected, setSelected] = useState<string[]>([]);
+export default function TagFilter(props: TagFilterProps) {
+  return (
+    <Suspense fallback={<TagFilterResults {...props} />}>
+      <LinkedTagFilter {...props} />
+    </Suspense>
+  );
+}
+
+function LinkedTagFilter(props: TagFilterProps) {
+  const searchParams = useSearchParams();
+  const requestedTag = normalizeTag(searchParams.get("tag") ?? "");
+  const initialTag = props.tags.find(({ tag }) => normalizeTag(tag) === requestedTag)?.tag;
+
+  return <TagFilterResults key={requestedTag} {...props} initialTag={initialTag} />;
+}
+
+function TagFilterResults({ tags, posts, initialTag }: TagFilterProps & { initialTag?: string }) {
+  const [selected, setSelected] = useState<string[]>(initialTag ? [normalizeTag(initialTag)] : []);
   const matches = selected.length === 0
     ? posts
     : posts.filter((post) => post.tags.some((tag) => selected.includes(normalizeTag(tag))));
@@ -42,7 +59,7 @@ export default function TagFilter({ tags, posts }: TagFilterProps) {
         </ul>
       </section>
       <section className={styles.tagResults} aria-labelledby="tag-results-heading">
-        <h2 className={styles.heading} id="tag-results-heading">Articles and Notes</h2>
+        <h2 className={styles.heading} id="tag-results-heading">Articles and Asides</h2>
         <p role="status">{matches.length === 0 ? "No matching posts." : `${matches.length} ${matches.length === 1 ? "post" : "posts"}`}</p>
         <ul className={styles.articles}>
           {matches.map(({ slug, row }) => <Fragment key={slug}>{row}</Fragment>)}
